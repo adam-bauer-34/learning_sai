@@ -50,7 +50,7 @@ class AssimilationWindowing:
             raise ValueError(
                 (
                     f"Invalid windowing setup given tmin:\n"
-                    f"    Windows specified: {param_dict['windows']}\n"
+                    f"    Windows specified: {noise_data[cli_args.windowing]['windows']}\n"
                     f"    TMIN: {cli_args.tmin}"
                 )
             )

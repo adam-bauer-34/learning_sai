@@ -154,6 +154,13 @@ def make_master_datatree(
         # likewise, only ScenarioMIP7 runs carry conc_stat; tag it so mean and
         # median runs don't overwrite each other
         conc_tag = f"_CO2{args.conc_stat}" if hasattr(args, "conc_stat") else ""
+        # SAI starting after TMIN is the only non-default case; default filenames
+        # are unchanged
+        sai_tag = (
+            f"_SAISTART{args.sai_start_time}"
+            if args.sai_start_time != args.tmin
+            else ""
+        )
 
         if not args.reg_noise:
             path = (
@@ -163,7 +170,7 @@ def make_master_datatree(
                 / (
                     f"var-assim-output_{args.scenario}_{args.model}_{args.windowing}_{args.noise_model}"
                     f"_TMIN{args.tmin}_THETA{args.theta}_ECS{args.ecs}"
-                    f"_ramprate{args.sai_ramp}_DEGpDEC{args.deg_p_dec}_NYRSRAMP{args.n_yrs_ramp}_Nens{args.n_ens}{sc_tag}{conc_tag}.nc"
+                    f"_ramprate{args.sai_ramp}_DEGpDEC{args.deg_p_dec}_NYRSRAMP{args.n_yrs_ramp}_Nens{args.n_ens}{sai_tag}{sc_tag}{conc_tag}.nc"
                 )
             )
 
@@ -175,7 +182,7 @@ def make_master_datatree(
                 / (
                     f"var-assim-output_{args.scenario}_{args.model}_{args.windowing}_{args.noise_model}+reg"
                     f"_TMIN{args.tmin}_THETA{args.theta}_ECS{args.ecs}"
-                    f"_ramprate{args.sai_ramp}_DEGpDEC{args.deg_p_dec}_NYRSRAMP{args.n_yrs_ramp}_Nens{args.n_ens}{sc_tag}{conc_tag}.nc"
+                    f"_ramprate{args.sai_ramp}_DEGpDEC{args.deg_p_dec}_NYRSRAMP{args.n_yrs_ramp}_Nens{args.n_ens}{sai_tag}{sc_tag}{conc_tag}.nc"
                 )
             )
 

@@ -139,6 +139,14 @@ def parse_args():
         help="The number of years to linearly ramp up SAI",
     )
 
+    # year SAI begins; None is resolved to --tmin in check_config_compatability
+    parser.add_argument(
+        "--sai_start_time",
+        type=int,
+        default=None,
+        help="The year SAI ramp-up begins (default: --tmin). Must be later than --tmin.",
+    )
+
     parser.add_argument(
         "--windowing",
         type=str,
@@ -295,6 +303,26 @@ def check_config_compatability(args):
             warnings.warn(
                 f"Windowing scheme {args.windowing} is designed for --tmin 2025 (got {args.tmin}); the first window length will differ from the intended 5 years."
             )
+
+    # SAI starts at TMIN unless told otherwise; a later start must still finish
+    # ramping up by the end of the final assimilation window
+    if args.sai_start_time is None:
+        args.sai_start_time = args.tmin
+    elif args.sai_start_time <= args.tmin:
+        raise ValueError(
+            f"--sai_start_time ({args.sai_start_time}) must be later than --tmin ({args.tmin})."
+        )
+
+    with open(WINDOW_PATH, "r") as f:
+        final_window = max(yaml.safe_load(f)[args.windowing]["windows"])
+
+    sai_end_time = args.sai_start_time + args.n_yrs_ramp
+    if sai_end_time > final_window:
+        raise ValueError(
+            f"SAI starting in {args.sai_start_time} and ramped up over {args.n_yrs_ramp} years "
+            f"finishes in {sai_end_time}, after the final {args.windowing} window ends in {final_window}. "
+            f"Use an earlier --sai_start_time or a shorter --n_yrs_ramp."
+        )
 
     if (
         args.model in ("pco2geowc_reg", "pco2geowc_reg_noic", "pco2geosc_reg_noic")
