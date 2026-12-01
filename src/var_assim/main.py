@@ -52,7 +52,7 @@ def main():
             "        > For ECS != 3.0, the F2x parameter, NOT λ, is altered."
         )
     logger.info(
-        f"    > SAI offsets {args.deg_p_dec} deg C / decade and is ramped up over {args.n_yrs_ramp} years."
+        f"    > SAI begins in {args.sai_start_time}, offsets {args.deg_p_dec} deg C / decade, and is ramped up over {args.n_yrs_ramp} years."
     )
     logger.info(f"    > Number of ensemble members: {args.n_ens}")
     if args.reg_noise:

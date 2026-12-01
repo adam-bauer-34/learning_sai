@@ -158,8 +158,8 @@ def run_var_assim_experiment(
             geo=True,
             Prior=Prior,
             Truth=Truth,
-            T_START=TMIN,
-            T_END=TMIN + args.n_yrs_ramp,
+            T_START=args.sai_start_time,
+            T_END=args.sai_start_time + args.n_yrs_ramp,
             print_level=2,
         )
 

@@ -46,6 +46,8 @@ SC_COVAR=""
 SC_OBS_PERT=""
 # ScenarioMIP7 scenarios only (*-ext); empty = default (median)
 CONC_STAT=""
+# year SAI begins; empty = --tmin
+SAI_START_TIME=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -65,6 +67,7 @@ while [[ $# -gt 0 ]]; do
         --sc_covar)     SC_COVAR="$2";     shift 2 ;;
         --sc_obs_pert)  SC_OBS_PERT="$2";  shift 2 ;;
         --conc_stat)    CONC_STAT="$2";    shift 2 ;;
+        --sai_start_time) SAI_START_TIME="$2"; shift 2 ;;
         *) echo "Unknown argument: $1" >&2; exit 1 ;;
     esac
 done
@@ -101,6 +104,7 @@ echo " reg_noise       : $REG_NOISE"
 echo " sai_ramp        : $SAI_RAMP"
 [[ -n "$SC_NOISE$SC_COVAR$SC_OBS_PERT" ]] && echo " sc (noise/covar/pert): ${SC_NOISE:-dflt} / ${SC_COVAR:-dflt} / ${SC_OBS_PERT:-dflt}"
 [[ -n "$CONC_STAT" ]] && echo " conc_stat       : $CONC_STAT"
+[[ -n "$SAI_START_TIME" ]] && echo " sai_start_time  : $SAI_START_TIME"
 echo "======================================"
 echo ""
 
@@ -123,6 +127,7 @@ OPTIONAL_FLAGS=""
 [[ -n "$SC_COVAR" ]]    && OPTIONAL_FLAGS+=" --sc_covar $SC_COVAR"
 [[ -n "$SC_OBS_PERT" ]] && OPTIONAL_FLAGS+=" --sc_obs_pert $SC_OBS_PERT"
 [[ -n "$CONC_STAT" ]]   && OPTIONAL_FLAGS+=" --conc_stat $CONC_STAT"
+[[ -n "$SAI_START_TIME" ]] && OPTIONAL_FLAGS+=" --sai_start_time $SAI_START_TIME"
 
 var-assim \
     --model        "$MODEL"       \

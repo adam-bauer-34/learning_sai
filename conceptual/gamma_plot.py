@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from gamma_model import SHORT_NAMES
+import gamma_model
 
 DEFAULT_COLUMNS = [
     (1 / 3, r"Fast ramp-up of SAI ($f^{\mathrm{SAI}}_t \propto t^{1/3}$)"),
@@ -54,14 +54,14 @@ def plot_se_grid(
     rows=DEFAULT_ROWS,
     hue_order=None,
     style_order=None,
-    short_names=SHORT_NAMES,
+    short_names=None,
     prefixes=STYLE_PREFIX,
     cmap=None,
     colors=None,
     styles=None,
     sharey="row",
     logy=True,
-    cap_year=2075,
+    cap_year="auto",
     panel_labels=True,
     legend_ax=(0, 2),
     legend_loc="upper left",
@@ -87,16 +87,22 @@ def plot_se_grid(
     rows : list of (df column, y label); one panel row each
     hue_order, style_order : which values to draw and in what order (default: all, in order
                              of appearance for strings, sorted for numbers)
-    short_names : dict scenario -> legend label
+    short_names : dict scenario -> legend label (default: gamma_model.SHORT_NAMES, read at call time)
     prefixes : dict column -> legend prefix for numeric style/hue values
     cmap, colors : colormap name or explicit list of colors
     styles : dict style value -> line style (default: '-', '-.', '--', ':' in order); if given
              without style_order, also selects which style values to draw
     sharey, logy : y-axis sharing ('row', 'all', False) and log scale
-    cap_year : vertical dotted line (None to omit)
+    cap_year : vertical dotted line at the SAI plateau year (None to omit). "auto" reads
+               df.attrs["cap_year"] (set by `gamma_model.se_table` to year0 + t_cap),
+               falling back to 2075 for tables without it
     legend_ax, legend_loc, legend_ncol : where the legend goes ((row, col) index)
     Returns (fig, axes).
     """
+    if short_names is None:
+        short_names = gamma_model.SHORT_NAMES
+    if cap_year == "auto":
+        cap_year = df.attrs.get("cap_year", 2075)
     hue_vals = [None] if hue is None else _values(df, hue, hue_order)
     if colors is None:
         if hue is None:
@@ -148,28 +154,28 @@ def plot_se_grid(
                         lw=lw if first else lw_alt,
                         label=label,
                     )
-        ax[0, j].set_title(title, fontsize=16)
+        ax[0, j].set_title(title, fontsize=18)
     for i, (_, ylab) in enumerate(rows):
-        ax[i, 0].set_ylabel(ylab, fontsize=14)
+        ax[i, 0].set_ylabel(ylab, fontsize=16)
     for k, a in enumerate(ax.flat):
         if panel_labels:
             a.text(
                 0.97,
                 0.95,
-                "abcdefghijklmnopqrstuvwxyz"[k],
+                "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[k],
                 transform=a.transAxes,
                 va="top",
                 ha="right",
-                fontsize=14,
+                fontsize=16,
                 fontweight="bold",
                 bbox=dict(fc="white", ec="none", alpha=0.8),
             )
         if cap_year is not None:
             a.axvline(cap_year, c="k", lw=0.8, ls=":")
         # a.grid(True, which="both", lw=0.3, alpha=0.5)
-        a.tick_params(which="both", labelsize=12)
+        a.tick_params(which="both", labelsize=14)
     for a in ax[-1]:
-        a.set_xlabel(xlabel, fontsize=14)
+        a.set_xlabel(xlabel, fontsize=16)
         a.set_xticks(
             np.arange(xlim[0], xlim[1] + 1, 10) if xticks is None else xticks,
         )
@@ -185,6 +191,6 @@ def plot_se_grid(
                 lw=lw if sv == style_vals[0] else lw_alt,
                 label=_label(style, sv, short_names, prefixes),
             )
-    la.legend(loc=legend_loc, fontsize=14, ncol=legend_ncol)
+    la.legend(loc=legend_loc, fontsize=16, ncol=legend_ncol)
     fig.tight_layout()
     return fig, ax

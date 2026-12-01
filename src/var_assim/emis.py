@@ -337,6 +337,8 @@ class EmissionsBaseline:
 
     def _make_geo_time_series(self):
         # add sulfur emissions from geoengineering
+        # times before SAI begins (empty when SAI starts at t_min)
+        geo_pre_times = self.times_ext[self.times_ext < self.T_START]
         # times where geoengineering is ramped up
         geo_ramp_up_times = self.times_ext[
             (self.times_ext >= self.T_START) & (self.times_ext <= self.T_END)
@@ -362,11 +364,19 @@ class EmissionsBaseline:
                 self.TOTAL_TEMP_OFFSET * (self.L + self.G * self.EPS) / self.F_EFF_GEO
             ) * ((geo_ramp_up_times - self.T_START) / (self.T_END - self.T_START)) ** 3
 
-        # set remaining years of SAI to final t levels
-        geo_constant = np.ones(len(geo_constant_times), dtype=float) * geo_ramp[-1]
+        # no SAI before it begins
+        geo_pre = np.zeros(len(geo_pre_times), dtype=float)
+
+        # set remaining years of SAI to the fully ramped-up level (the value of
+        # every ramp shape at T_END); geo_ramp can be empty if the window ends
+        # before SAI begins, so don't index into it
+        geo_constant = np.ones(len(geo_constant_times), dtype=float) * (
+            self.TOTAL_TEMP_OFFSET * (self.L + self.G * self.EPS) / self.F_EFF_GEO
+        )
 
         # stack the arrays together and store in class attributes
-        geo_emissions = np.hstack([geo_ramp, geo_constant])
+        geo_emissions = np.hstack([geo_pre, geo_ramp, geo_constant])
+        assert len(geo_emissions) == len(self.times_ext)
         self.emis["geo"] = geo_emissions
         self.forcing["geo"] = -self.F_EFF_GEO * self.emis["geo"]
 

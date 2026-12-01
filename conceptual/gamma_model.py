@@ -29,12 +29,12 @@ C_PREINDUSTRIAL = 278.3  # ppm
 SHORT_NAMES = {  # scenario column (possibly merged) -> legend label
     "high-extension / high-overshoot": "H",
     "high-extension": "H",
-    "high-overshoot": "H",
+    "high-overshoot": "HO",  # only a separate column when it differs from high-extension
     "medium-extension": "M",
-    "medium-overshoot": "MO",
+    "medium-overshoot": "ML",  # labels match the CSV's scenario_ext names (ML-ext, ...)
     "low": "L",
-    "verylow": "VL",
-    "verylow-overshoot": "VLO",
+    "verylow": "VLLO",
+    "verylow-overshoot": "VLHO",
 }
 
 
@@ -194,6 +194,8 @@ def se_table(
 
     Columns: scenario, z, delta_T, N, year, se_co2, se_sai, corr, and the indices
     se_co2_rel, se_sai_rel (each SE divided by its value in the first window).
+    df.attrs["cap_year"] = year0 + t_cap (None if no cap) is the year SAI plateaus,
+    read by `gamma_plot.plot_se_grid` for its dotted line.
     """
     if N_values is None:
         N_values = np.arange(5, len(scenarios) + 1)
@@ -210,7 +212,10 @@ def se_table(
         rows,
         columns=["scenario", "z", "delta_T", "N", "year", "se_co2", "se_sai", "corr"],
     )
-    return add_relative_se(df, ["scenario", "z", "delta_T"])
+    df = add_relative_se(df, ["scenario", "z", "delta_T"])
+    t_cap = design_kwargs.get("t_cap", 50.0)  # same default as design_matrix
+    df.attrs["cap_year"] = None if t_cap is None else year0 + t_cap
+    return df
 
 
 def add_relative_se(df: pd.DataFrame, keys) -> pd.DataFrame:
