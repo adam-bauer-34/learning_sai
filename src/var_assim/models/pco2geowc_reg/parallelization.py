@@ -130,11 +130,33 @@ def runner_4dvar(mem, e):
             1.2,
         )  # implicit bound on global model errors of 4.5 sigma and regional ~3
 
+        # x0 warm-starts from the previous outer iteration, but the background
+        # vector x_f stays pinned to the prior draw. these must not be the same
+        # vector. cost() penalizes (control - x_f) through inv_covar_prior, so
+        # re-centering x_f on the current iterate zeroes the background term at
+        # the top of every outer iteration, and the optimizer only ever pays for
+        # the incremental move -- never for total displacement from the prior.
+        #
+        # that makes the outer loop the proximal-point method applied to the
+        # observation cost alone, whose fixed point is the minimizer of the
+        # observation term with the prior discarded entirely. inv_covar_prior
+        # stops acting as a prior and becomes a step-size control. the iteration
+        # reaches that fixed point in ~10 steps and the loop runs 100.
+        #
+        # measured symptom: with the truth set to the prior median, recovered
+        # theta sat ~2 degrees off. it showed up as a common-mode bias rather
+        # than as inflated spread because every member is handed the same
+        # noiseless obs and so slides along the same degenerate direction of the
+        # obs-fitting manifold.
+        #
+        # warm-starting x0 is still wanted: restarting SLSQP from the previous
+        # solution is a reasonable way to grind down a hard nonlinear problem,
+        # and the starting point does not move the minimum.
         sol = minimize(
             cost,
             x0=mem.control,
             args=[
-                mem.control,
+                mem.theta_p,
                 mem.inv_covar_prior,
                 mem.inv_covar_T1_obs,
                 mem.inv_covar_Q_obs,
