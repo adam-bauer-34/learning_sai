@@ -1,0 +1,5 @@
+# data and output; the Zenodo archive is distributed separately
+zenodo_data/
+zenodo_data.tar.gz
+sim_data/
+figs/

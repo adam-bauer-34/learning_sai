@@ -5,6 +5,7 @@ UChicago
 Jan 2026
 """
 
+import os
 import yaml
 import argparse
 import warnings
@@ -17,10 +18,15 @@ CONFIG_PATH = Path(__file__).parent.parent.parent / "config" / "dirs.yaml"
 with open(CONFIG_PATH, "r") as f:
     CONFIG = yaml.safe_load(f)
 
-DATA_DIR = Path(CONFIG["DATA_DIR"])
-DATA_DIR_ABS = Path(CONFIG["DATA_DIR_ABS"])
-FIGS_DIR = Path(CONFIG["FIGS_DIR"])
-PERF_REPS_PATH = Path(CONFIG["PERF_REPS_PATH"])
+# Each directory can be overridden with an environment variable, so a copy of the
+# code can read and write data somewhere other than the paths in dirs.yaml without
+# editing it (the reproduction/ scripts use this). VAR_ASSIM_DATA_DIR sets both
+# DATA_DIR and DATA_DIR_ABS, so inputs, output, checks and processed caches all
+# live under one root. Unset variables leave the dirs.yaml values in place.
+DATA_DIR = Path(os.environ.get("VAR_ASSIM_DATA_DIR", CONFIG["DATA_DIR"]))
+DATA_DIR_ABS = Path(os.environ.get("VAR_ASSIM_DATA_DIR", CONFIG["DATA_DIR_ABS"]))
+FIGS_DIR = Path(os.environ.get("VAR_ASSIM_FIGS_DIR", CONFIG["FIGS_DIR"]))
+PERF_REPS_PATH = Path(os.environ.get("VAR_ASSIM_PERF_DIR", CONFIG["PERF_REPS_PATH"]))
 
 TRUTH_PATH = CONFIG_PATH.parent.parent / Path(CONFIG["TRUTH_PATH"])
 PRIOR_PATH = CONFIG_PATH.parent.parent / Path(CONFIG["PRIOR_PATH"])
