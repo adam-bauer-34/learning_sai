@@ -186,7 +186,9 @@ def make_master_datatree(
                 )
             )
 
-        # report status and save to netcdf file
+        # report status and save to netcdf file. the output directory is not
+        # tracked by git, so make it here rather than fail after the assimilation
+        path.parent.mkdir(parents=True, exist_ok=True)
         logger.info(f"    > Output saved to: {path}")
         dt.to_netcdf(filepath=path, mode="w", format="NETCDF4", engine="netcdf4")
 

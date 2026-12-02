@@ -1,0 +1,18 @@
+# Paths used by the reproduction scripts.
+#
+# Relative paths are relative to the reproduction/ directory (the directory that
+# holds this config/ folder). Absolute paths are used as given.
+
+# Where you unpacked the Zenodo data archive. This directory should contain the
+# input/, processed/ and checks/ folders from the archive. The figure scripts read
+# from here by default.
+zenodo_data_dir: zenodo_data
+
+# Where --simulate writes everything it produces: raw model output (output/),
+# the caches the figures are drawn from (processed/), and the tangent linear /
+# gradient checks (checks/). Raw output is ~15 GB per 2-region run and ~19 GB
+# per 3-region run, ~2 TB for every figure, so point this at a large disk.
+simulation_data_dir: sim_data
+
+# Where figures and tables are written.
+figs_dir: figs
